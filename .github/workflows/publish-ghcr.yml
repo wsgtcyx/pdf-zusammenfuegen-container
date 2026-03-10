@@ -15,7 +15,7 @@ jobs:
 
     env:
       IMAGE_NAME: pdf-zusammenfuegen
-      IMAGE_DESCRIPTION: PDF zusammenfügen mit pdfzus: mehrere PDFs kombinieren, mergen, komprimieren, trennen und Seiten organisieren.
+      IMAGE_DESCRIPTION: "PDF zusammenfügen mit pdfzus: mehrere PDFs kombinieren, mergen, komprimieren, trennen und Seiten organisieren."
       QUAY_USERNAME: ${{ secrets.QUAY_USERNAME }}
       QUAY_PASSWORD: ${{ secrets.QUAY_PASSWORD }}
       GITLAB_USERNAME: ${{ secrets.GITLAB_USERNAME }}
