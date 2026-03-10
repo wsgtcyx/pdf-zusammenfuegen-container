@@ -1,4 +1,4 @@
-name: Publish GHCR
+name: Publish Containers
 
 on:
   push:
@@ -12,6 +12,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+
+    env:
+      IMAGE_NAME: pdf-zusammenfuegen
+      IMAGE_DESCRIPTION: PDF zusammenfügen mit pdfzus: mehrere PDFs kombinieren, mergen, komprimieren, trennen und Seiten organisieren.
 
     steps:
       - name: Checkout repository
@@ -30,24 +34,82 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract Docker metadata
-        id: meta
+      - name: Log in to Quay
+        if: ${{ secrets.QUAY_USERNAME != '' && secrets.QUAY_PASSWORD != '' && vars.QUAY_NAMESPACE != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: quay.io
+          username: ${{ secrets.QUAY_USERNAME }}
+          password: ${{ secrets.QUAY_PASSWORD }}
+
+      - name: Log in to GitLab Container Registry
+        if: ${{ secrets.GITLAB_USERNAME != '' && secrets.GITLAB_PASSWORD != '' && vars.GITLAB_NAMESPACE != '' }}
+        uses: docker/login-action@v3
+        with:
+          registry: registry.gitlab.com
+          username: ${{ secrets.GITLAB_USERNAME }}
+          password: ${{ secrets.GITLAB_PASSWORD }}
+
+      - name: Extract GHCR metadata
+        id: meta_ghcr
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository_owner }}/pdf-zusammenfuegen
+          images: ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}
           tags: |
             type=semver,pattern={{version}}
             type=raw,value=latest
             type=sha
           labels: |
             org.opencontainers.image.title=PDF Zusammenfügen Container
-            org.opencontainers.image.description=PDF zusammenfügen mit pdfzus: mehrere PDFs kombinieren, mergen, komprimieren, trennen und Seiten organisieren.
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.licenses=MIT
             org.opencontainers.image.url=https://pdfzus.de/
             org.opencontainers.image.documentation=https://pdfzus.de/
           annotations: |
-            org.opencontainers.image.description=PDF zusammenfügen mit pdfzus: mehrere PDFs kombinieren, mergen, komprimieren, trennen und Seiten organisieren.
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Extract Quay metadata
+        if: ${{ vars.QUAY_NAMESPACE != '' }}
+        id: meta_quay
+        uses: docker/metadata-action@v5
+        with:
+          images: quay.io/${{ vars.QUAY_NAMESPACE }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest
+            type=sha
+          labels: |
+            org.opencontainers.image.title=PDF Zusammenfügen Container
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.url=https://pdfzus.de/
+            org.opencontainers.image.documentation=https://pdfzus.de/
+          annotations: |
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+      - name: Extract GitLab metadata
+        if: ${{ vars.GITLAB_NAMESPACE != '' }}
+        id: meta_gitlab
+        uses: docker/metadata-action@v5
+        with:
+          images: registry.gitlab.com/${{ vars.GITLAB_NAMESPACE }}/${{ env.IMAGE_NAME }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=raw,value=latest
+            type=sha
+          labels: |
+            org.opencontainers.image.title=PDF Zusammenfügen Container
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.url=https://pdfzus.de/
+            org.opencontainers.image.documentation=https://pdfzus.de/
+          annotations: |
+            org.opencontainers.image.description=${{ env.IMAGE_DESCRIPTION }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
       - name: Set build date
@@ -55,16 +117,52 @@ jobs:
         shell: bash
         run: echo "build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "${GITHUB_OUTPUT}"
 
-      - name: Build and push image
+      - name: Build and push GHCR image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          annotations: ${{ steps.meta.outputs.annotations }}
+          tags: ${{ steps.meta_ghcr.outputs.tags }}
+          labels: ${{ steps.meta_ghcr.outputs.labels }}
+          annotations: ${{ steps.meta_ghcr.outputs.annotations }}
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            BUILD_DATE=${{ steps.vars.outputs.build_date }}
+            VCS_REF=${{ github.sha }}
+            REPOSITORY_URL=https://github.com/${{ github.repository }}
+            DOCUMENTATION_URL=https://pdfzus.de/
+
+      - name: Build and push Quay image
+        if: ${{ secrets.QUAY_USERNAME != '' && secrets.QUAY_PASSWORD != '' && vars.QUAY_NAMESPACE != '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta_quay.outputs.tags }}
+          labels: ${{ steps.meta_quay.outputs.labels }}
+          annotations: ${{ steps.meta_quay.outputs.annotations }}
+          build-args: |
+            VERSION=${{ github.ref_name }}
+            BUILD_DATE=${{ steps.vars.outputs.build_date }}
+            VCS_REF=${{ github.sha }}
+            REPOSITORY_URL=https://github.com/${{ github.repository }}
+            DOCUMENTATION_URL=https://pdfzus.de/
+
+      - name: Build and push GitLab image
+        if: ${{ secrets.GITLAB_USERNAME != '' && secrets.GITLAB_PASSWORD != '' && vars.GITLAB_NAMESPACE != '' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta_gitlab.outputs.tags }}
+          labels: ${{ steps.meta_gitlab.outputs.labels }}
+          annotations: ${{ steps.meta_gitlab.outputs.annotations }}
           build-args: |
             VERSION=${{ github.ref_name }}
             BUILD_DATE=${{ steps.vars.outputs.build_date }}

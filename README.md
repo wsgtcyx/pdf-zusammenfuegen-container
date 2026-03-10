@@ -51,7 +51,7 @@ Geplante Pull-Referenzen:
 ```bash
 docker pull ghcr.io/wsgtcyx/pdf-zusammenfuegen:latest
 docker pull registry.gitlab.com/<dein-namespace>/pdf-zusammenfuegen/pdf-zusammenfuegen:latest
-docker pull quay.io/<dein-namespace>/pdf-zusammenfuegen:latest
+docker pull quay.io/yxchen1994/pdf-zusammenfuegen:latest
 ```
 
 Lokaler Container-Test:
@@ -68,6 +68,19 @@ docker run --rm pdf-zusammenfuegen:latest --help
 - **Quay.io**: Build und Push mit `scripts/publish-quay.sh`
 
 Alle Plattformen verwenden dieselbe Produktbeschreibung und verlinken zur `pdfzus`-Startseite.
+
+## GitHub-Actions-Variablen fuer weitere Registries
+
+Wenn Quay.io oder GitLab automatisch mitveroeffentlicht werden sollen, muss das GitHub-Repository die folgenden Eintraege erhalten:
+
+- Repository Variable `QUAY_NAMESPACE=yxchen1994`
+- Repository Secret `QUAY_USERNAME=<dein Quay Benutzername oder Robot-Account>`
+- Repository Secret `QUAY_PASSWORD=<dein Quay Passwort oder Token>`
+- Repository Variable `GITLAB_NAMESPACE=<dein GitLab Namespace>`
+- Repository Secret `GITLAB_USERNAME=<dein GitLab Benutzername>`
+- Repository Secret `GITLAB_PASSWORD=<dein GitLab Personal Access Token>`
+
+Sobald die Werte gesetzt sind, veroeffentlicht derselbe Workflow automatisch nach GHCR und optional nach Quay.io sowie GitLab Container Registry.
 
 ## Datenschutz
 
