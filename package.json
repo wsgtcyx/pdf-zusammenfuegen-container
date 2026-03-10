@@ -1,0 +1,57 @@
+{
+  "name": "pdf-zusammenfuegen-cli",
+  "version": "0.1.0",
+  "description": "Deutsche CLI und Container-Verpackung fur PDF Zusammenfugen mit pdfzus: mergen, komprimieren, trennen, organisieren und JPG zu PDF.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "pdfzus": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "pdf-zusammenfuegen",
+    "pdf-zusammenfügen",
+    "pdf-kombinieren",
+    "pdf-mergen",
+    "pdf-komprimieren",
+    "pdf-trennen",
+    "jpg-zu-pdf",
+    "pdfzus"
+  ],
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build": "tsc --project tsconfig.json",
+    "smoke": "node scripts/smoke-test.mjs",
+    "pack:dry": "npm pack --dry-run",
+    "docker:build": "docker build -t pdf-zusammenfuegen:latest .",
+    "prepack": "npm run build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wsgtcyx/pdf-zusammenfuegen-container.git"
+  },
+  "homepage": "https://pdfzus.de/",
+  "bugs": {
+    "url": "https://github.com/wsgtcyx/pdf-zusammenfuegen-container/issues"
+  },
+  "author": {
+    "name": "Yuxiang Chen",
+    "url": "https://github.com/wsgtcyx"
+  },
+  "devDependencies": {
+    "@types/node": "^24.6.0",
+    "typescript": "^5.9.2"
+  }
+}
